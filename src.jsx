@@ -1,3 +1,4 @@
+import { publishSong } from "./publish.mjs";
 import { belongsToChoir } from "./shared/choir-access.mjs";
 import React, { useState as state, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -37,12 +38,14 @@ import "./style.css";
 import "./admin.css";
 import "./singer.css";
 const config = await (await fetch("/api/config")).json();
-const auth = config.demo
+const client = config.demo
   ? null
   : createClient(config.url, config.key, {
       db: { schema: "indirimbo" },
       auth: { storageKey: "indirimbo-session" },
-    }).auth;
+    });
+const auth = client?.auth;
+const bucket = client?.storage.from("indirimbo-songs");
 function AdminArt() {
   return (
     <svg className="adminArt" viewBox="0 0 540 230" aria-hidden="true">
@@ -630,6 +633,15 @@ function Dashboard({ user, local }) {
     const session = auth ? (await auth.getSession()).data.session : null;
     if (auth && session?.user.id !== user.id) throw Error("Session changed");
     const token = auth ? session.access_token : user.token;
+    if (bucket && choir?.id && /^(files|preview)\//.test(path)) {
+      const [kind, file] = path.split("/");
+      const name = kind === "preview" ? file.replace(/\.\w+$/, ".json") : file;
+      if (!/^[a-f0-9-]+\.\w+$/.test(name)) throw Error("Invalid file name");
+      const { data, error } = await bucket.download(choir.id + "/" + name);
+      if (data) return new Response(data);
+      // Admins can ask the backend to generate missing legacy previews.
+      if (kind !== "preview" || !admin) throw error;
+    }
     const res = await fetch("/api/" + path, {
       ...options,
       headers: {
@@ -1035,11 +1047,18 @@ function Dashboard({ user, local }) {
                 body.delete("destination");
                 body.set("artist", destination.name);
                 run(async () => {
-                  await api("songs", {
-                    method: "POST",
-                    headers: { "X-Choir-Id": destination.id },
-                    body,
-                  });
+                  const headers = { "X-Choir-Id": destination.id };
+                  if (bucket) {
+                    await publishSong(bucket, destination.id, body, (metadata) =>
+                      api("songs/publish", {
+                        method: "POST",
+                        headers: { ...headers, "Content-Type": "application/json" },
+                        body: JSON.stringify(metadata),
+                      }),
+                    );
+                  } else {
+                    await api("songs", { method: "POST", headers, body });
+                  }
                   localStorage.setItem(libraryKey, destination.id);
                   ready(false);
                   choose(destination.id);
