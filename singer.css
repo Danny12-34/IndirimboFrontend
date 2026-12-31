@@ -1,0 +1,196 @@
+.singerView {
+  --ink: #245528;
+  --lime: #b4ef74;
+  --sun: #ffdc44;
+  --line: #dcebd4;
+  --mint: #edfbdc;
+  display: flow-root;
+  min-height: 100dvh;
+  background: #f8fcf2;
+  color: var(--ink);
+}
+.singerView :focus-visible {
+  outline: 3px solid #4c973a;
+  outline-offset: 2px;
+}
+.singerView strong,
+.singerView .details,
+.singerView .heading button:first-of-type,
+.singerView nav button,
+.singerView .tools label,
+.singerView .row {
+  color: var(--ink);
+}
+.singerView strong svg,
+.singerView b,
+.singerView .heading small {
+  color: var(--ink);
+  background: var(--sun);
+}
+.singerView button:hover,
+.singerView .menu button,
+.singerView .row:hover {
+  background: var(--mint);
+}
+.singerView nav .active {
+  border-color: #66c245;
+  color: #347620;
+}
+.singerView article {
+  background: linear-gradient(110deg, #cef892, #dafaab 46%, #fff6aa);
+  color: var(--ink);
+  padding: 38px 42px;
+  margin: 24px 0;
+  box-shadow: 0 9px 25px #78b63914;
+}
+.singerArt {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+  max-width: 61%;
+}
+.singerView article > div {
+  max-width: 52%;
+}
+.singerView article span {
+  color: var(--ink);
+}
+.singerView article span:first-child {
+  display: inline-block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+  background: #fff9;
+  border-radius: 30px;
+  padding: 6px 12px;
+  width: auto;
+}
+.singerView article h1 {
+  font-size: clamp(34px, 4vw, 54px);
+  margin: 10px 0;
+  line-height: 1.1;
+}
+.singerView .tools button,
+.singerView .tools label,
+.singerView .list,
+.singerView .row + .row,
+.singerView header {
+  border-color: var(--line);
+}
+.singerView .tools button.primary,
+.singerView .bookTabs button[aria-pressed="true"] {
+  background: var(--sun);
+  border-color: #f8d831;
+  color: #3a480b;
+}
+.singerView .tools label:focus-within {
+  border-color: #62b947;
+}
+.singerView .list {
+  box-shadow: 0 6px 22px #5c92140c;
+}
+.singerView .details span {
+  color: #53704a;
+}
+.singerView .tags small {
+  background: var(--mint);
+  color: #387426;
+}
+.singerView .tags small:nth-child(even) {
+  background: #fff6be;
+  color: #775512;
+}
+.singerView .details .cover {
+  height: 52px;
+  width: 52px;
+}
+.singerView .cover {
+  filter: none !important;
+}
+.singerView .cover rect {
+  fill: #e3fab4;
+}
+.singerView .cover circle {
+  fill: #ffce20;
+}
+.singerView .cover path:nth-of-type(1) {
+  fill: #a7dd57;
+}
+.singerView .cover path:nth-of-type(2) {
+  fill: #72cc67;
+}
+.singerView .cover path:nth-of-type(3) {
+  fill: #56b761;
+}
+.singerView .cover path:nth-of-type(n + 4) {
+  fill: #369653;
+}
+.singerView .deck {
+  background: linear-gradient(150deg, #fff4a5, #d8fa98 52%, #a6e996);
+  color: var(--ink);
+}
+.singerView .credits,
+.singerView .credits h1,
+.singerView .credits small,
+.singerView .documentTitle {
+  color: var(--ink);
+}
+.singerView .sleeve:before {
+  background:
+    repeating-radial-gradient(#fff5 0 1px, transparent 1px 4px),
+    conic-gradient(#f9c320, #fff095, #f1b221, #ffea83, #f9c320);
+  box-shadow: 0 8px 24px #89770e33;
+}
+.singerView .seek select {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #a9d970;
+}
+.singerView .deck button:hover {
+  background: #fff9;
+}
+.singerView .paper:not(.night) {
+  --accent: #387622;
+  --rule: #e4edc9;
+  background: #fffff7;
+}
+.singerView .paper.night button:hover {
+  background: #ffffff22;
+}
+.singerView .chorus {
+  border-color: #ffce26;
+}
+@media (max-width: 760px) {
+  .singerView article {
+    padding: 22px 18px;
+    margin: 16px 0;
+  }
+  .singerView article > div {
+    max-width: 70%;
+  }
+  .singerView article span {
+    width: auto;
+    font-size: 13px;
+  }
+  .singerView article h1 {
+    font-size: 30px;
+  }
+  .singerArt {
+    max-width: 66%;
+    right: -12%;
+    bottom: -8%;
+    height: auto;
+  }
+  .singerView article span:last-child {
+    width: 80%;
+  }
+  .singerView .details .cover {
+    height: 46px;
+    width: 46px;
+  }
+  .singerView .tools button {
+    flex: 1;
+  }
+}
