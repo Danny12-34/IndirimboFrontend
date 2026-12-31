@@ -1070,3 +1070,18 @@ article h1,
 .heading h2 {
   overflow-wrap: anywhere;
 }
+
+.developer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  padding: 16px;
+  background: #192f2a;
+  color: white;
+  font-size: 14px;
+}
+.developer-credit a {
+  color: #b9efd5;
+  text-underline-offset: 3px;
+}
