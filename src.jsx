@@ -1,3 +1,4 @@
+import { useVisit, SingerActivity } from "./activity.jsx";
 import { publishSong } from "./publish.mjs";
 import { belongsToChoir } from "./shared/choir-access.mjs";
 import React, { useState as state, useEffect } from "react";
@@ -617,6 +618,7 @@ function Dashboard({ user, local }) {
     [likes, L] = state([]);
   const storage = "favorites-" + user.id + "-" + choir?.id;
   async function logout() {
+    await Promise.race([endVisit(), new Promise(resolve => setTimeout(resolve, 1500))]);
     location.hash = "";
     if (auth) {
       const { error } = await auth.signOut({ scope: "local" });
@@ -721,6 +723,7 @@ function Dashboard({ user, local }) {
   }
   const id = route.match(/^#song\/(.+)$/)?.[1];
   const song = rows.find((row) => String(row.id) === id);
+  const endVisit = useVisit(api, loaded && !admin && choir?.id && user.id + choir.id, song?.id);
   useEffect(() => {
     function sync() {
       navigate(location.hash);
@@ -879,7 +882,9 @@ function Dashboard({ user, local }) {
                   : "Singer"}{" "}
               dashboard
             </span>
-            <h1>{fav ? "Favorites" : choir.name}</h1>
+            <h1>{admin ? (fav ? "Favorites" : choir.name)
+              : choir.display_name?.trim() || user.email.split("@")[0]}</h1>
+            {!admin && <div className="choirSubtitle">{fav ? "Favorites / " : ""}{choir.name}</div>}
             {admin ? (
               <div className="libraryStats">
                 {[
@@ -909,6 +914,7 @@ function Dashboard({ user, local }) {
             )}
           </div>
         </article>
+        {!admin && <p className="visitNotice">Your admins can see your last visit and time spent on the site and each song.</p>}
         {admin && (
           <AdminPanel
             {...{ choir, api, busy, run, refresh }}
@@ -1253,6 +1259,7 @@ function AdminPanel({ choir, api, busy, run, refresh, switchChoir }) {
                 Save
               </button>
             </div>
+            {person.role === "singer" && <SingerActivity api={api} person={person} />}
           </form>
         ))}
       </details>

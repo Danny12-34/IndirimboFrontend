@@ -467,3 +467,18 @@
     flex: 1 0 100%;
   }
 }
+
+.adminView .accountRow > .visitReport { flex: 1 0 100%; min-width: 0; }
+.visitReport button { color: #1741ac; background: #eef4ff; padding: 8px 14px; }
+.visitReport dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 8px;
+}
+.visitReport dl div { background: #f1f6ff; padding: 14px; border-radius: 12px; }
+.visitReport dt, .visitReport p { color: #485976; font-size: 13px; }
+.visitReport dd { font-weight: 600; margin: 6px 0 0; font-size: 17px; }
+.visitReport h4, .visitReport p, .songTime { display: flex; gap: 8px; align-items: center; }
+.visitReport svg { flex-shrink: 0; }
+.songTime { justify-content: space-between; border-bottom: 1px solid #dbe6fa; padding: 9px 0; }
+.songTime span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }

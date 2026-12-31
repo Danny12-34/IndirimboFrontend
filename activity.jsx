@@ -1,0 +1,141 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Activity, Clock3, Music2 } from "lucide-react";
+
+export function useVisit(api, identity, song) {
+  const queue = useRef(Promise.resolve());
+  const flush = useRef(null);
+  useEffect(() => {
+    if (!identity) return;
+    let start = null;
+    function send(elapsed) {
+      queue.current = queue.current
+        .then(() =>
+          api("activity", {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ elapsed, song }),
+          }),
+        )
+        .catch(() => {});
+      return queue.current;
+    }
+    function tick() {
+      if (start === null) return queue.current;
+      const now = performance.now();
+      const elapsed = Math.min(30000, Math.round(now - start));
+      start = now;
+      return elapsed > 0 ? send(elapsed) : queue.current;
+    }
+    function pause() {
+      const pending = tick();
+      start = null;
+      return pending;
+    }
+    function sync() {
+      if (document.hidden) pause();
+      else if (start === null) {
+        start = performance.now();
+        send(0);
+      }
+    }
+    flush.current = pause;
+    sync();
+    const timer = setInterval(tick, 20000);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pagehide", pause);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pagehide", pause);
+      window.removeEventListener("pageshow", sync);
+      pause();
+      flush.current = null;
+    };
+  }, [identity, song]);
+  return () => flush.current?.();
+}
+
+function duration(ms) {
+  return (
+    Math.floor(ms / 60000) + " min " + Math.floor((ms / 1000) % 60) + " sec"
+  );
+}
+
+export function SingerActivity({ api, person }) {
+  const [open, toggle] = useState(false);
+  const [data, set] = useState();
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    let timer;
+    async function load() {
+      try {
+        const report = await (await api("activity/" + person.id)).json();
+        if (active) {
+          set(report);
+          fail(false);
+        }
+      } catch {
+        if (active) fail(true);
+      }
+      if (active) timer = setTimeout(load, 30000);
+    }
+    load();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open, person.id]);
+  return (
+    <div className="visitReport">
+      <button type="button" aria-expanded={open} onClick={() => toggle(!open)}>
+        <Activity size={17} /> {open ? "Hide activity" : "View activity"}
+      </button>
+      {open &&
+        (failed ? (
+          <p>Could not load activity. Retrying shortly.</p>
+        ) : data === undefined ? (
+          <p>Loading activity...</p>
+        ) : !data ? (
+          <p>No visits recorded yet.</p>
+        ) : (
+          <>
+            <dl>
+              <div>
+                <dt>Last seen</dt>
+                <dd>{new Date(data.last).toLocaleString()}</dd>
+              </div>
+              <div>
+                <dt>Latest visit</dt>
+                <dd>{duration(data.visit)}</dd>
+              </div>
+              <div>
+                <dt>Total website time</dt>
+                <dd>{duration(data.total)}</dd>
+              </div>
+            </dl>
+            <h4>
+              <Music2 size={17} /> Time per song
+            </h4>
+            {data.songs.length ? (
+              data.songs.map((s) => (
+                <div className="songTime" key={s.id}>
+                  <span>{s.title}</span>
+                  <span>{duration(s.time)}</span>
+                </div>
+              ))
+            ) : (
+              <p>No song visits recorded yet.</p>
+            )}
+            <p>
+              <Clock3 size={14} /> Counts visible page time. A new visit starts
+              after 90 seconds away.
+            </p>
+          </>
+        ))}
+    </div>
+  );
+}

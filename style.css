@@ -1072,16 +1072,46 @@ article h1,
 }
 
 .developer-credit {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 16px;
-  padding: 16px;
-  background: #192f2a;
-  color: white;
+  background: radial-gradient(ellipse at 10% 130%, #146551, transparent 55%), #092f2b;
+  color: #d2e8df;
+  border-top: 3px solid #f8d84b;
   font-size: 14px;
 }
+.credit-inner, .credit-brand, .developer-credit a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.credit-inner {
+  max-width: 1200px;
+  margin: auto;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 28px 5%;
+  gap: 20px;
+}
+.credit-brand { font: 600 24px Fraunces, serif; color: white; }
+.credit-brand span {
+  display: grid;
+  place-items: center;
+  background: #ffdc44;
+  color: #073c31;
+  border-radius: 14px 14px 5px;
+  width: 40px;
+  height: 40px;
+}
+.developer-credit strong { display: inline; color: #fff; font: 600 16px "DM Sans", sans-serif; }
 .developer-credit a {
-  color: #b9efd5;
-  text-underline-offset: 3px;
+  padding: 11px 18px;
+  background: #ffffff12;
+  border: 1px solid #a4d9bb80;
+  border-radius: 40px;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+.developer-credit a svg { color: #ffe36d; }
+.developer-credit a:hover { background: #20604f; }
+@media (max-width: 680px) {
+  .credit-inner { flex-direction: column; gap: 14px; }
 }
