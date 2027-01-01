@@ -484,21 +484,20 @@
 .songTime span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Account directory */
-.adminView .userSidebar {
-  width: 92%;
+.adminView .userDirectory {
+  width: 100%;
   margin: 16px auto;
   padding: 0 14px;
   overflow-wrap: anywhere;
 }
-.userSidebar .requests > div:first-of-type { padding: 0 0 14px; }
-.userSidebar .requests > div:first-of-type input { font-size: 14px; }
-.userSidebar .requests > div:first-of-type button { color: var(--blue); }
-.userSidebar .requests > p { font-size: 14px; padding-bottom: 10px; }
-.userSidebar .requests > .userList {
+.userDirectory .requests > div:first-of-type { padding: 0 0 14px; }
+.userDirectory .requests > div:first-of-type input { font-size: 14px; }
+.userDirectory .requests > div:first-of-type button { color: var(--blue); }
+.userDirectory .requests > p { font-size: 14px; padding-bottom: 10px; }
+.userDirectory .requests > .userList {
   display: block;
   padding: 0;
-  max-height: min(56dvh, 560px);
-  overflow-y: auto;
+
   scrollbar-width: thin;
   scrollbar-color: #bacbe9 transparent;
 }
@@ -538,33 +537,6 @@
 .userCard .accountActions label { margin-right: auto; }
 .userCard button[title="Delete account"] { color: #b32339; background: #ffe8ec; }
 .userCard button[title="Delete account"]:hover { background: #ffd5dd; }
-@media (min-width: 1060px) {
-  .adminView:has(> .userSidebar) {
-    display: grid;
-    grid-template-columns: 1fr clamp(350px, 28vw, 408px) minmax(0, min(1100px, 94vw - clamp(350px, 28vw, 408px) - 24px)) 1fr;
-    align-content: start;
-    align-items: start;
-  }
-  .adminView:has(> .userSidebar) header { grid-column: 1 / -1; }
-  .adminView header section { width: min(94vw, 1532px); }
-  .adminView .userSidebar {
-    grid-column: 2;
-    position: sticky;
-    top: 16px;
-    width: 100%;
-    margin: 24px 0;
-  }
-  .userSidebar .requests > .userList { max-height: calc(100dvh - 246px); }
-  .adminView .userSidebar + main {
-    grid-column: 3;
-    margin: 0 0 0 24px;
-    width: auto;
-    min-width: 0;
-  }
-  .adminView .tools { flex-wrap: wrap; }
-  .adminView .tools label { min-width: 160px; }
-}
-
 .adminView .directoryEntry .profileLink {
   margin: -5px 0 10px 38px;
   color: var(--blue);
@@ -599,3 +571,69 @@
 .profilePage .visitReport { border-top: 1px solid var(--line); }
 .profilePage [role="status"] { color: #116141; }
 .profilePage [role="alert"] { color: #a31930; }
+
+.adminShell {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  align-items: start;
+}
+.sideNavigation {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: auto;
+  padding: 24px 16px;
+  background: linear-gradient(155deg, #132e6a, #091a40);
+  color: white;
+  z-index: 2;
+}
+.sideBrand { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+.sideBrand strong { color: white; }
+.sideBrand button { display: none; }
+#adminLinks { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+#adminLinks h2 {
+  color: #a9bfef;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  font: 600 11px "DM Sans", sans-serif;
+  margin: 28px 14px 8px;
+}
+#adminLinks :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 13px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #e1ebff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+#adminLinks svg { width: 19px; height: 19px; }
+.sideNavigation button:hover, #adminLinks :is(a, button):hover { background: #ffffff1a; }
+#adminLinks a[aria-current] { background: var(--yellow); color: var(--navy); }
+#adminLinks a span { margin-left: auto; font-size: 13px; }
+.sideAccount { margin-top: auto; padding: 30px 14px 10px; font-weight: 600; overflow-wrap: anywhere; }
+.sideAccount div { font-size: 13px; font-weight: 400; color: #c2d4ff; margin-top: 4px; }
+.adminShell > main { margin: 0 auto 32px; }
+.adminShell .profilePage { min-width: 0; }
+.adminShell .tools { flex-wrap: wrap; }
+.adminShell .tools label { min-width: 160px; }
+.management h1 { font: 600 38px Fraunces; margin: 28px 0 18px; }
+.management .adminPanel { display: flow-root; }
+.choirLinks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill,minmax(min(100%,250px),1fr)); }
+.choirLinks button { padding: 18px; background: white; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.choirLinks svg { flex: none; color: var(--blue); }
+.choirLinks svg:last-child { margin-left: auto; }
+@media (max-width: 1000px) {
+  .adminShell { display: block; }
+  .sideNavigation { height: auto; max-height: 100dvh; padding: 12px; }
+  .sideBrand button { display: flex; }
+  #adminLinks:not(.expanded) { display: none; }
+  #adminLinks.expanded { padding-top: 10px; }
+  #adminLinks h2 { margin-top: 12px; }
+  .sideAccount { padding-top: 18px; }
+}

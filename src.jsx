@@ -6,6 +6,8 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   Download,
+  Menu,
+  LogOut,
   ArrowLeft,
   ArrowRight,
   Users,
@@ -734,7 +736,10 @@ function Dashboard({ user, local }) {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   useEffect(() => {
-    document.title = (admin && route.startsWith("#user/") ? "User information" : song?.title || "Song library") + " | Indirimbo";
+    const page = admin && (route.startsWith("#user/") ? "User information" :
+      { "#users": "Users", "#choirs": "Choirs", "#favorites": "Favorites",
+        "#lyrics": "Lyrics", "#document": "Documents", "#audio": "Audio" }[route]);
+    document.title = (page || song?.title || "Song library") + " | Indirimbo";
   }, [song, admin, route]);
   function open(s) {
     E("");
@@ -749,6 +754,12 @@ function Dashboard({ user, local }) {
     L(next);
     localStorage.setItem(storage, JSON.stringify(next));
   }
+  useEffect(() => {
+    if (!admin || route.startsWith("#song/")) return;
+    F(route === "#favorites");
+    T({ "#lyrics": "Lyrics", "#document": "Document", "#audio": "Audio" }[route] || "All");
+    window.scrollTo(0, 0);
+  }, [admin, route]);
   const shown = rows.filter(
     (s) =>
       (!fav || likes.includes(s.id)) &&
@@ -791,8 +802,6 @@ function Dashboard({ user, local }) {
       </div>
     );
   const userId = route.match(/^#user\/([^/]+)$/)?.[1];
-  if (admin && userId)
-    return <UserInformation key={userId} {...{ userId, choir, api, busy, run, refresh, error }} />;
   if (id)
     return (
       <div className={admin ? "studio adminView" : "studio singerView"}>
@@ -831,8 +840,20 @@ function Dashboard({ user, local }) {
         )}
       </div>
     );
+  function switchChoir(id) {
+    location.hash = "";
+    ready(false);
+    choose(id);
+    refresh((n) => n + 1);
+  }
+  const choirPanel = admin && choir.globalAdmin && (
+    <ChoirPanel {...{ choir, api, busy, run, switchChoir }} />
+  );
   return (
-    <div className={admin ? "adminView" : "singerView"}>
+    <div className={admin ? "adminView adminShell" : "singerView"}>
+      {admin ? (
+        <AdminNavigation {...{ choir, user, route, logout, busy }} add={() => open({})} reset={() => { Q(""); T("All"); }} />
+      ) : (
       <header>
         <section>
           {logo}
@@ -873,7 +894,29 @@ function Dashboard({ user, local }) {
           </aside>
         </section>
       </header>
-      {admin && <UserSidebar {...{ choir, api, busy, run, refresh }} />}
+      )}
+      {admin && userId ? (
+        <UserInformation key={userId} {...{ userId, choir, api, busy, run, refresh, error }} />
+      ) : admin && route === "#users" ? (
+        <main className="management">
+          <h1>Users</h1>
+          {!adding && error && <p role="alert">{error}</p>}
+          <UserDirectory {...{ choir, api, busy, run, refresh }} />
+        </main>
+      ) : choirPanel && route === "#choirs" ? (
+        <main className="management">
+          <h1>Choirs</h1>
+          {!adding && error && <p role="alert">{error}</p>}
+          {choirPanel}
+          <div className="choirLinks">
+            {choir.choices.map((c) => (
+              <button key={c.id} disabled={busy} onClick={() => switchChoir(c.id)}>
+                <Music2 /> {c.name} <ChevronRight />
+              </button>
+            ))}
+          </div>
+        </main>
+      ) : (
       <main>
         <article>
           {admin ? <AdminArt /> : <SingerArt />}
@@ -919,19 +962,7 @@ function Dashboard({ user, local }) {
           </div>
         </article>
         {!admin && <p className="visitNotice">Your admins can see your last visit and time spent on the site and each song.</p>}
-        {admin && choir.globalAdmin && (
-          <ChoirPanel
-            {...{ choir, api, busy, run }}
-            switchChoir={(id) => {
-              Q("");
-              F(false);
-              T("All");
-              ready(false);
-              choose(id);
-              refresh((n) => n + 1);
-            }}
-          />
-        )}
+        {choirPanel}
         <div className="tools">
           <label>
             <Search />
@@ -945,7 +976,10 @@ function Dashboard({ user, local }) {
             <button
               key={t}
               className={filter === t ? "primary" : ""}
-              onClick={() => T(t)}
+              onClick={() => {
+                if (admin && !fav) location.hash = t === "All" ? "library" : t.toLowerCase();
+                else T(t);
+              }}
             >
               {[null, <BookOpen />, <FileText />, <Headphones />][i]}
               {i === 2 ? "Documents" : t}
@@ -1035,6 +1069,7 @@ function Dashboard({ user, local }) {
           )}
         </div>
       </main>
+      )}
       {adding && (
         <div className="overlay">
           <div className="modal" role="dialog">
@@ -1073,6 +1108,7 @@ function Dashboard({ user, local }) {
                   ready(false);
                   choose(destination.id);
                   refresh((n) => n + 1);
+                  location.hash = "";
                   F(false);
                   Q("");
                   T("All");
@@ -1113,6 +1149,51 @@ function Dashboard({ user, local }) {
     </div>
   );
 }
+function AdminNavigation({ choir, user, route, logout, busy, add, reset }) {
+  const [expanded, expand] = state(false);
+  const active = route.startsWith("#user/") ? "#users" : route || "#library";
+  const link = (href, label, Icon) => (
+    <a key={href} href={href} aria-current={active === href ? "page" : undefined}
+      onClick={() => { expand(false); if (href === "#library" || href === "#favorites") reset(); }}>
+      <Icon /> {label}
+      {href === "#users" && <span>{choir.accounts.length}</span>}
+    </a>
+  );
+  return (
+    <div className="sideNavigation" onKeyDown={(e) => {
+      if (e.key === "Escape") expand(false);
+    }}>
+      <div className="sideBrand">
+        {brand}
+        <button aria-label="Toggle navigation" aria-expanded={expanded}
+          aria-controls="adminLinks" onClick={() => expand(!expanded)}>
+          {expanded ? <X /> : <Menu />}
+        </button>
+      </div>
+      <div id="adminLinks" role="navigation" aria-label="Admin" className={expanded ? "expanded" : ""}>
+        <h2>Music</h2>
+        {link("#library", "Library", Library)}
+        {link("#favorites", "Favorites", Heart)}
+        {link("#lyrics", "Lyrics", BookOpen)}
+        {link("#document", "Documents", FileText)}
+        {link("#audio", "Audio", Headphones)}
+        {choir.id && <button disabled={busy} onClick={() => { expand(false); add(); }}>
+          <Plus /> Add song
+        </button>}
+        <h2>Management</h2>
+        {link("#users", "Users", Users)}
+        {choir.globalAdmin && link("#choirs", "Choirs", Music2)}
+        <div className="sideAccount">
+          {choir.globalAdmin ? "Global Admin" : "Choir Admin"}
+          {choir.display_name && <div>{choir.display_name}</div>}
+          <div>{user.email.replace(/\.indirimbo\.invalid$/, "")}</div>
+        </div>
+        <button onClick={logout}><LogOut /> Sign out</button>
+      </div>
+    </div>
+  );
+}
+
 function ChoirPanel({ choir, api, busy, run, switchChoir }) {
   const json = { "Content-Type": "application/json" };
   return (
@@ -1175,8 +1256,8 @@ function UserInformation({ userId, choir, api, busy, run, refresh, error }) {
   return (
     <div className="adminView profilePage">
       <main>
-        <button disabled={busy} onClick={() => { location.hash = ""; }}>
-          <ArrowLeft /> Back to dashboard
+        <button disabled={busy} onClick={() => { location.hash = "users"; }}>
+          <ArrowLeft /> Back to users
         </button>
         <h1>User information</h1>
         {error && <p role="alert">{error}</p>}
@@ -1287,7 +1368,7 @@ function AccountForm({ person, choir, api, busy, run, refresh, setNotice, full =
               run(async () => {
                 await api("accounts/" + person.id, { method: "DELETE" });
                 setNotice("Deleted " + person.email);
-                if (full) location.hash = "";
+                if (full) location.hash = "users";
                 refresh((n) => n + 1);
               });
             }}
@@ -1304,10 +1385,9 @@ function AccountForm({ person, choir, api, busy, run, refresh, setNotice, full =
   );
 }
 
-function UserSidebar({ choir, api, busy, run, refresh }) {
+function UserDirectory({ choir, api, busy, run, refresh }) {
   const [query, search] = state(""),
     [notice, setNotice] = state("");
-  const [open, setOpen] = state(() => window.matchMedia("(min-width: 1060px)").matches);
   const names = new Map(choir.choices.map((c) => [c.id, c.name]));
   const accounts = choir.accounts.filter((a) =>
     [a.email, a.display_name, names.get(a.choir_id)]
@@ -1316,11 +1396,11 @@ function UserSidebar({ choir, api, busy, run, refresh }) {
       .includes(query.trim().toLowerCase()),
   );
   return (
-    <div className="adminPanel userSidebar" role="complementary" aria-label="User management">
-      <details className="requests" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <div className="adminPanel userDirectory" aria-label="User management">
+      <details className="requests" open>
         <summary>
           <Users />
-          Users <small>{choir.accounts.length}</small>
+          All users <small>{choir.accounts.length}</small>
           <span>{choir.accounts.filter((a) => !a.active).length} inactive</span>
           <ChevronDown />
         </summary>
