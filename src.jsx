@@ -6,6 +6,8 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   Download,
+  Pencil,
+  RefreshCw,
   Menu,
   LogOut,
   ArrowLeft,
@@ -1264,7 +1266,8 @@ function UserInformation({ userId, choir, api, busy, run, refresh, error }) {
         {notice && <p role="status">{notice}</p>}
         {!person ? <p>This account is unavailable.</p> : (
           <>
-            <dl className="profileFacts">
+            <table className="profileFacts" aria-label="User information">
+              <tbody>
               {[
                 ["Display name", person.display_name || "Not set"],
                 ["Email", person.email],
@@ -1274,9 +1277,10 @@ function UserInformation({ userId, choir, api, busy, run, refresh, error }) {
                 ["User ID", person.id],
                 ["Choir ID", person.choir_id],
               ].map(([label, value]) => (
-                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                <tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>
               ))}
-            </dl>
+              </tbody>
+            </table>
             <div className="adminPanel">
               <h2>Manage account</h2>
               <AccountForm full {...{ person, choir, api, busy, run, refresh, setNotice }} />
@@ -1389,67 +1393,91 @@ function UserDirectory({ choir, api, busy, run, refresh }) {
   const [query, search] = state(""),
     [notice, setNotice] = state("");
   const names = new Map(choir.choices.map((c) => [c.id, c.name]));
+  const [editing, edit] = state(null);
+  const [status, setStatus] = state("all");
+  const inactive = choir.accounts.filter((a) => !a.active).length;
   const accounts = choir.accounts.filter((a) =>
-    [a.email, a.display_name, names.get(a.choir_id)]
-      .join(" ")
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
+    (status === "all" || a.active === (status === "active")) &&
+    [a.email, a.display_name, names.get(a.choir_id), a.role.replace("_", " ")]
+      .join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <div className="adminPanel userDirectory" aria-label="User management">
-      <details className="requests" open>
-        <summary>
-          <Users />
-          All users <small>{choir.accounts.length}</small>
-          <span>{choir.accounts.filter((a) => !a.active).length} inactive</span>
-          <ChevronDown />
-        </summary>
-        <div>
-          <input
-            aria-label="Search accounts"
-            placeholder="Search by email, name or choir"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
-          <button
-            onClick={() => {
-              setNotice("");
-              refresh((n) => n + 1);
-            }}
-          >
-            Refresh
-          </button>
+    <div className="adminPanel userDirectory">
+      <div className="directoryTools">
+        <div className="directorySearch">
+          <Search size={18} />
+          <input aria-label="Search accounts" placeholder="Search name, email, choir or role"
+            value={query} onChange={(e) => search(e.target.value)} />
         </div>
-        {notice && <p role="status">{notice}</p>}
-        {!accounts.length && <p>No matching accounts.</p>}
-        <div className="userList">
-          {accounts.map((person) => (
-            <div className="directoryEntry" key={person.id}>
-              <details className="userCard">
-                <summary>
+        <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="all">All users ({choir.accounts.length})</option>
+          <option value="active">Active ({choir.accounts.length - inactive})</option>
+          <option value="inactive">Inactive ({inactive})</option>
+        </select>
+        <button disabled={busy} onClick={() => { setNotice(""); refresh((n) => n + 1); }}>
+          <RefreshCw /> Refresh
+        </button>
+      </div>
+      {notice && <p role="status">{notice}</p>}
+      <table className="directoryTable" aria-label="User directory">
+        <thead>
+          <tr>
+            {["User", "Choir", "Role", "Status", "Actions"].map((label) =>
+              <th key={label} scope="col">{label}</th>
+            )}
+          </tr>
+        </thead>
+        {accounts.map((person) => (
+          <tbody key={person.id}>
+            <tr className="memberLine">
+              <th scope="row">
+                <div className="userIdentity">
                   <span className="userInitial" aria-hidden="true">
                     {(person.display_name?.trim() || person.email)[0].toUpperCase()}
                   </span>
-                  <span className="userIdentity">
-                    <span>{person.display_name || person.email}</span>
+                  <div>
+                    {person.display_name || person.email}
                     {person.display_name && <span>{person.email}</span>}
-                    <span>{names.get(person.choir_id)} &middot; {person.role === "choir_admin" ? "Choir Admin" : "Singer"}</span>
-                  </span>
-                  <span className={person.active ? "enabled" : "disabled"}>
-                    {person.active ? "Active" : "Inactive"}
-                  </span>
-                  <ChevronDown />
-                </summary>
-                <AccountForm {...{ person, choir, api, busy, run, refresh, setNotice }} />
-              </details>
-              <button className="profileLink" aria-label={"User information for " + person.email}
-                onClick={() => { location.hash = "user/" + person.id; }}>
-                User information <ArrowLeft size={15} />
-              </button>
-            </div>
-          ))}
-        </div>
-      </details>
+                  </div>
+                </div>
+              </th>
+              <td data-label="Choir">{names.get(person.choir_id)}</td>
+              <td data-label="Role">{person.role === "choir_admin" ? "Choir Admin" : "Singer"}</td>
+              <td data-label="Status">
+                <span className={person.active ? "enabled" : "disabled"}>
+                  {person.active ? "Active" : "Inactive"}
+                </span>
+              </td>
+              <td>
+                <div className="memberButtons">
+                  <button className="profileLink" aria-label={"User information for " + person.email}
+                    onClick={() => { location.hash = "user/" + person.id; }}>
+                    User information <ChevronRight />
+                  </button>
+                  <button aria-label={"Edit " + person.email} title="Edit account"
+                    aria-expanded={editing === person.id}
+                    onClick={() => edit(editing === person.id ? null : person.id)}>
+                    {editing === person.id ? <X /> : <Pencil />}
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {editing === person.id && (
+              <tr className="userCard">
+                <td colSpan={5}>
+                  <AccountForm {...{ person, choir, api, busy, run, refresh, setNotice }} />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        ))}
+        {!accounts.length && (
+          <tbody><tr><td colSpan={5}>No matching accounts.</td></tr></tbody>
+        )}
+      </table>
+      <div className="directoryCount" aria-live="polite">
+        Showing {accounts.length} of {choir.accounts.length} users
+      </div>
     </div>
   );
 }

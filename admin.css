@@ -485,48 +485,99 @@
 
 /* Account directory */
 .adminView .userDirectory {
+  padding: 0;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.directoryTools, .directorySearch, .memberButtons, .userIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.directoryTools { padding: 18px; flex-wrap: wrap; font-size: 14px; }
+.directoryTools button { color: var(--blue); }
+.directorySearch {
+  flex: 1 1 270px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding-left: 12px;
+  color: #536687;
+}
+.directorySearch:focus-within { outline: 2px solid var(--blue); }
+.adminView .directorySearch input { border: none; padding-left: 0; outline: none; }
+.directoryCount, .userDirectory > p { padding: 14px 18px; font-size: 13px; color: #536687; }
+.directoryTable, .profileFacts {
   width: 100%;
-  margin: 16px auto;
-  padding: 0 14px;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
-.userDirectory .requests > div:first-of-type { padding: 0 0 14px; }
-.userDirectory .requests > div:first-of-type input { font-size: 14px; }
-.userDirectory .requests > div:first-of-type button { color: var(--blue); }
-.userDirectory .requests > p { font-size: 14px; padding-bottom: 10px; }
-.userDirectory .requests > .userList {
-  display: block;
-  padding: 0;
-
-  scrollbar-width: thin;
-  scrollbar-color: #bacbe9 transparent;
+.directoryTable :is(th, td) { padding: 16px 12px; border-bottom: 1px solid var(--line); }
+.directoryTable tr > :first-child { padding-left: 18px; }
+.directoryTable tr > :last-child { padding-right: 18px; }
+.directoryTable thead th {
+  background: #f2f6fd;
+  color: #42577e;
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
 }
-.userCard { border-top: 1px solid var(--line); }
-.userCard summary {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto 16px;
-  align-items: center;
-  gap: 8px;
-  padding: 15px 4px;
-  font-size: 14px;
-}
-.userCard summary:focus-visible { outline-offset: -3px; }
-.userCard summary:hover, .userCard[open] { background: #f5f8ff; }
-.userCard[open] summary svg { transform: rotate(180deg); }
+.directoryTable thead th:first-child { width: 32%; }
+.directoryTable thead th:nth-child(3) { min-width: 111px; }
+.directoryTable thead th:last-child { text-align: right; }
+.memberLine:hover, .directoryTable tbody:has(.userCard) { background: #f7faff; }
+.userIdentity { font-weight: 600; }
+.userIdentity div span { display: block; margin-top: 3px; font-size: 13px; color: #536687; font-weight: 400; }
 .userInitial {
   display: grid;
   place-items: center;
-  height: 34px;
+  flex: 0 0 36px;
+  height: 36px;
   border-radius: 50%;
-  background: #e1ebff;
+  background: var(--mist);
   color: var(--blue);
 }
-.userCard[open] .userInitial { background: var(--blue); color: white; }
-.userIdentity { display: grid; gap: 3px; }
-.userIdentity span:not(:first-child) { color: #536687; font-size: 12px; font-weight: 400; }
-.userCard :is(.enabled, .disabled) { font-size: 11px; padding: 4px 7px; border-radius: 12px; }
-.userCard .enabled { background: #dcf7eb; color: #116141; }
-.userCard .disabled { background: #fff1cc; color: #795303; }
+.memberLine :is(.enabled, .disabled) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+.memberLine :is(.enabled, .disabled)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.memberLine .enabled { background: #dcf7eb; color: #116141; }
+.memberLine .disabled { background: #fff1cc; color: #795303; }
+.memberButtons { justify-content: flex-end; gap: 6px; }
+.memberButtons button { white-space: nowrap; font-size: 13px; color: var(--blue); }
+.memberButtons button svg { width: 16px; height: 16px; }
+.memberButtons .profileLink { background: var(--mist); gap: 4px; }
+.adminView .memberButtons .profileLink:hover { background: #d8e6ff; }
+@container (max-width: 800px) {
+  .directoryTable, .directoryTable tbody, .directoryTable tr,
+  .directoryTable tr > :is(th, td) { display: block; }
+  .directoryTable thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .directoryTable tbody { border-block: 1px solid var(--line); }
+  .directoryTable tbody + tbody { border-top: none; }
+  .directoryTable tbody tr > :is(th, td) { border: none; padding: 6px 16px; }
+  .directoryTable tbody .memberLine > th { padding-top: 16px; padding-bottom: 12px; }
+  .directoryTable tbody td[data-label] { display: grid; grid-template-columns: 78px 1fr; align-items: center; justify-items: start; }
+  .memberLine td[data-label]::before { content: attr(data-label); color: #536687; font-size: 13px; }
+  .memberButtons { justify-content: flex-start; margin: 4px 0 10px; }
+  .directoryTools { padding: 12px; gap: 6px; }
+  .directoryTools select { flex: 1; }
+}
 .adminView .userCard .accountRow { padding: 4px 10px 16px; border: none; }
 .userCard .accountRow > label:has(input[name=display_name]),
 .adminView .userCard .accountActions { flex: 1 0 100%; }
@@ -537,32 +588,24 @@
 .userCard .accountActions label { margin-right: auto; }
 .userCard button[title="Delete account"] { color: #b32339; background: #ffe8ec; }
 .userCard button[title="Delete account"]:hover { background: #ffd5dd; }
-.adminView .directoryEntry .profileLink {
-  margin: -5px 0 10px 38px;
-  color: var(--blue);
-  font-size: 13px;
-  padding: 7px 10px;
-  background: var(--mist);
-}
-.adminView .directoryEntry .profileLink:hover { background: #dce8ff; }
-.profileLink svg { transform: rotate(180deg); width: 15px; }
-.userCard[open] + .profileLink { margin-top: 8px; }
 .profilePage main { width: min(920px, 92%); padding: 24px 0; overflow-wrap: anywhere; }
 .profilePage main > button { color: var(--blue); }
 .profilePage h1 { font: 600 clamp(32px, 5vw, 46px) Fraunces; margin: 20px 0; }
 .profilePage h2 { font-size: 19px; margin: 20px 0; }
 .profileFacts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 22px;
-  background: linear-gradient(115deg, #102869, #194eca);
-  color: white;
-  padding: clamp(20px, 4vw, 32px);
-  border-radius: 18px;
-  margin-bottom: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: white;
+  margin-bottom: 22px;
 }
-.profileFacts dt { color: #dce8ff; font-size: 13px; margin-bottom: 5px; }
-.profileFacts dd { margin: 0; font-weight: 600; }
+.profileFacts :is(th, td) { padding: 14px 18px; }
+.profileFacts tr + tr > * { border-top: 1px solid var(--line); }
+.profileFacts th { background: #edf3ff; width: 30%; font-weight: 600; }
+@media (max-width: 540px) {
+  .profileFacts :is(th, td) { padding: 12px; }
+  .profileFacts th { width: 38%; }
+}
 .profilePage .adminPanel { display: flow-root; }
 .profilePage .accountRow > label { min-width: 0; }
 .profilePage .accountRow > .accountActions { flex-basis: 100%; flex-wrap: wrap; }
