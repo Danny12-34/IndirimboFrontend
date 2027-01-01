@@ -564,3 +564,38 @@
   .adminView .tools { flex-wrap: wrap; }
   .adminView .tools label { min-width: 160px; }
 }
+
+.adminView .directoryEntry .profileLink {
+  margin: -5px 0 10px 38px;
+  color: var(--blue);
+  font-size: 13px;
+  padding: 7px 10px;
+  background: var(--mist);
+}
+.adminView .directoryEntry .profileLink:hover { background: #dce8ff; }
+.profileLink svg { transform: rotate(180deg); width: 15px; }
+.userCard[open] + .profileLink { margin-top: 8px; }
+.profilePage main { width: min(920px, 92%); padding: 24px 0; overflow-wrap: anywhere; }
+.profilePage main > button { color: var(--blue); }
+.profilePage h1 { font: 600 clamp(32px, 5vw, 46px) Fraunces; margin: 20px 0; }
+.profilePage h2 { font-size: 19px; margin: 20px 0; }
+.profileFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 22px;
+  background: linear-gradient(115deg, #102869, #194eca);
+  color: white;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 18px;
+  margin-bottom: 20px;
+}
+.profileFacts dt { color: #dce8ff; font-size: 13px; margin-bottom: 5px; }
+.profileFacts dd { margin: 0; font-weight: 600; }
+.profilePage .adminPanel { display: flow-root; }
+.profilePage .accountRow > label { min-width: 0; }
+.profilePage .accountRow > .accountActions { flex-basis: 100%; flex-wrap: wrap; }
+.profilePage .accountActions label { margin-right: auto; }
+.profilePage button[title="Delete account"] { background: #ffe8ec; color: #a31930; }
+.profilePage .visitReport { border-top: 1px solid var(--line); }
+.profilePage [role="status"] { color: #116141; }
+.profilePage [role="alert"] { color: #a31930; }

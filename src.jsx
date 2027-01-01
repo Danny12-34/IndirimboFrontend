@@ -734,8 +734,8 @@ function Dashboard({ user, local }) {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   useEffect(() => {
-    document.title = (song?.title || "Song library") + " | Indirimbo";
-  }, [song]);
+    document.title = (admin && route.startsWith("#user/") ? "User information" : song?.title || "Song library") + " | Indirimbo";
+  }, [song, admin, route]);
   function open(s) {
     E("");
     M(false);
@@ -790,6 +790,9 @@ function Dashboard({ user, local }) {
         <button onClick={logout}>Sign out</button>
       </div>
     );
+  const userId = route.match(/^#user\/([^/]+)$/)?.[1];
+  if (admin && userId)
+    return <UserInformation key={userId} {...{ userId, choir, api, busy, run, refresh, error }} />;
   if (id)
     return (
       <div className={admin ? "studio adminView" : "studio singerView"}>
@@ -1164,11 +1167,147 @@ function ChoirPanel({ choir, api, busy, run, switchChoir }) {
   );
 }
 
+function UserInformation({ userId, choir, api, busy, run, refresh, error }) {
+  const [notice, setNotice] = state("");
+  const person = choir.accounts.find((account) => account.id === userId);
+  const group = choir.choices.find((c) => c.id === person?.choir_id);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  return (
+    <div className="adminView profilePage">
+      <main>
+        <button disabled={busy} onClick={() => { location.hash = ""; }}>
+          <ArrowLeft /> Back to dashboard
+        </button>
+        <h1>User information</h1>
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {!person ? <p>This account is unavailable.</p> : (
+          <>
+            <dl className="profileFacts">
+              {[
+                ["Display name", person.display_name || "Not set"],
+                ["Email", person.email],
+                ["Role", person.role === "choir_admin" ? "Choir Admin" : "Singer"],
+                ["Status", person.active ? "Active" : "Inactive"],
+                ["Choir", group?.name],
+                ["User ID", person.id],
+                ["Choir ID", person.choir_id],
+              ].map(([label, value]) => (
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+              ))}
+            </dl>
+            <div className="adminPanel">
+              <h2>Manage account</h2>
+              <AccountForm full {...{ person, choir, api, busy, run, refresh, setNotice }} />
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function AccountForm({ person, choir, api, busy, run, refresh, setNotice, full = false }) {
+  const json = { "Content-Type": "application/json" };
+  const names = new Map(choir.choices.map((c) => [c.id, c.name]));
+  return (
+    <form
+      className="accountRow"
+      key={JSON.stringify(person)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fields = Object.fromEntries(new FormData(e.currentTarget));
+        fields.active = !!fields.active;
+        if (fields.role === person.role) delete fields.role;
+        setNotice("");
+        run(async () => {
+          await api("accounts/" + person.id, {
+            method: "PATCH",
+            headers: json,
+            body: JSON.stringify(fields),
+          });
+          setNotice("Saved " + person.email);
+          refresh((n) => n + 1);
+        });
+      }}
+    >
+      <label>
+        Display name
+        <input
+          name="display_name"
+          defaultValue={person.display_name}
+          maxLength={100}
+        />
+      </label>
+      {choir.globalAdmin && (
+        <label>
+          Role
+          <select name="role" defaultValue={person.role}>
+            <option value="singer">Singer</option>
+            <option value="choir_admin">Choir Admin</option>
+          </select>
+        </label>
+      )}
+      {choir.globalAdmin && person.role !== "choir_admin" ? (
+        <label>
+          Choir
+          <select name="choir_id" defaultValue={person.choir_id}>
+            {choir.choices.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <div>
+          {names.get(person.choir_id)}
+          <input type="hidden" name="choir_id" value={person.choir_id} />
+        </div>
+      )}
+      <div className="accountActions">
+        <label>
+          <input
+            type="checkbox"
+            name="active"
+            defaultChecked={person.active}
+          />
+          <span>Active</span>
+          <span>Inactive</span>
+        </label>
+        {choir.globalAdmin && (
+          <button
+            type="button"
+            disabled={busy}
+            aria-label={"Delete " + person.email}
+            title="Delete account"
+            onClick={() => {
+              if (!confirm("Permanently delete the account for " + person.email + "? This cannot be undone.")) return;
+              setNotice("");
+              run(async () => {
+                await api("accounts/" + person.id, { method: "DELETE" });
+                setNotice("Deleted " + person.email);
+                if (full) location.hash = "";
+                refresh((n) => n + 1);
+              });
+            }}
+          >
+            <Trash2 />{full && <span>Delete account</span>}
+          </button>
+        )}
+        <button disabled={busy} className="primary">
+          Save
+        </button>
+      </div>
+      {person.role === "singer" && <SingerActivity api={api} person={person} full={full} />}
+    </form>
+  );
+}
+
 function UserSidebar({ choir, api, busy, run, refresh }) {
   const [query, search] = state(""),
     [notice, setNotice] = state("");
   const [open, setOpen] = state(() => window.matchMedia("(min-width: 1060px)").matches);
-  const json = { "Content-Type": "application/json" };
   const names = new Map(choir.choices.map((c) => [c.id, c.name]));
   const accounts = choir.accounts.filter((a) =>
     [a.email, a.display_name, names.get(a.choir_id)]
@@ -1205,111 +1344,29 @@ function UserSidebar({ choir, api, busy, run, refresh }) {
         {!accounts.length && <p>No matching accounts.</p>}
         <div className="userList">
           {accounts.map((person) => (
-            <details className="userCard" key={person.id}>
-              <summary>
-                <span className="userInitial" aria-hidden="true">
-                  {(person.display_name?.trim() || person.email)[0].toUpperCase()}
-                </span>
-                <span className="userIdentity">
-                  <span>{person.display_name || person.email}</span>
-                  {person.display_name && <span>{person.email}</span>}
-                  <span>{names.get(person.choir_id)} &middot; {person.role === "choir_admin" ? "Choir Admin" : "Singer"}</span>
-                </span>
-                <span className={person.active ? "enabled" : "disabled"}>
-                  {person.active ? "Active" : "Inactive"}
-                </span>
-                <ChevronDown />
-              </summary>
-              <form
-                className="accountRow"
-                key={JSON.stringify(person)}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const fields = Object.fromEntries(new FormData(e.currentTarget));
-                  fields.active = !!fields.active;
-                  if (fields.role === person.role) delete fields.role;
-                  setNotice("");
-                  run(async () => {
-                    await api("accounts/" + person.id, {
-                      method: "PATCH",
-                      headers: json,
-                      body: JSON.stringify(fields),
-                    });
-                    setNotice("Saved " + person.email);
-                    refresh((n) => n + 1);
-                  });
-                }}
-              >
-                <label>
-                  Display name
-                  <input
-                    name="display_name"
-                    defaultValue={person.display_name}
-                    maxLength={100}
-                  />
-                </label>
-                {choir.globalAdmin && (
-                  <label>
-                    Role
-                    <select name="role" defaultValue={person.role}>
-                      <option value="singer">Singer</option>
-                      <option value="choir_admin">Choir Admin</option>
-                    </select>
-                  </label>
-                )}
-                {choir.globalAdmin && person.role !== "choir_admin" ? (
-                  <label>
-                    Choir
-                    <select name="choir_id" defaultValue={person.choir_id}>
-                      {choir.choices.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <div>
-                    {names.get(person.choir_id)}
-                    <input type="hidden" name="choir_id" value={person.choir_id} />
-                  </div>
-                )}
-                <div className="accountActions">
-                  <label>
-                    <input
-                      type="checkbox"
-                      name="active"
-                      defaultChecked={person.active}
-                    />
-                    <span>Active</span>
-                    <span>Inactive</span>
-                  </label>
-                  {choir.globalAdmin && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      aria-label={"Delete " + person.email}
-                      title="Delete account"
-                      onClick={() => {
-                        if (!confirm("Permanently delete the account for " + person.email + "? This cannot be undone.")) return;
-                        setNotice("");
-                        run(async () => {
-                          await api("accounts/" + person.id, { method: "DELETE" });
-                          setNotice("Deleted " + person.email);
-                          refresh((n) => n + 1);
-                        });
-                      }}
-                    >
-                      <Trash2 />
-                    </button>
-                  )}
-                  <button disabled={busy} className="primary">
-                    Save
-                  </button>
-                </div>
-                {person.role === "singer" && <SingerActivity api={api} person={person} />}
-              </form>
-            </details>
+            <div className="directoryEntry" key={person.id}>
+              <details className="userCard">
+                <summary>
+                  <span className="userInitial" aria-hidden="true">
+                    {(person.display_name?.trim() || person.email)[0].toUpperCase()}
+                  </span>
+                  <span className="userIdentity">
+                    <span>{person.display_name || person.email}</span>
+                    {person.display_name && <span>{person.email}</span>}
+                    <span>{names.get(person.choir_id)} &middot; {person.role === "choir_admin" ? "Choir Admin" : "Singer"}</span>
+                  </span>
+                  <span className={person.active ? "enabled" : "disabled"}>
+                    {person.active ? "Active" : "Inactive"}
+                  </span>
+                  <ChevronDown />
+                </summary>
+                <AccountForm {...{ person, choir, api, busy, run, refresh, setNotice }} />
+              </details>
+              <button className="profileLink" aria-label={"User information for " + person.email}
+                onClick={() => { location.hash = "user/" + person.id; }}>
+                User information <ArrowLeft size={15} />
+              </button>
+            </div>
           ))}
         </div>
       </details>

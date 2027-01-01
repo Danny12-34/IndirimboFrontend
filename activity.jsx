@@ -63,8 +63,8 @@ function duration(ms) {
   );
 }
 
-export function SingerActivity({ api, person }) {
-  const [open, toggle] = useState(false);
+export function SingerActivity({ api, person, full = false }) {
+  const [open, toggle] = useState(full);
   const [data, set] = useState();
   const [failed, fail] = useState(false);
   useEffect(() => {
@@ -91,9 +91,9 @@ export function SingerActivity({ api, person }) {
   }, [open, person.id]);
   return (
     <div className="visitReport">
-      <button type="button" aria-expanded={open} onClick={() => toggle(!open)}>
+      {full ? <h2>Activity</h2> : <button type="button" aria-expanded={open} onClick={() => toggle(!open)}>
         <Activity size={17} /> {open ? "Hide activity" : "View activity"}
-      </button>
+      </button>}
       {open &&
         (failed ? (
           <p>Could not load activity. Retrying shortly.</p>
