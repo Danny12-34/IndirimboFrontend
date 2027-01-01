@@ -1192,7 +1192,7 @@ function AdminPanel({ choir, api, busy, run, refresh, switchChoir }) {
           </button>
         </div>
         {notice && <p role="status">{notice}</p>}
-        {!accounts.length && <p>No matching Singer accounts.</p>}
+        {!accounts.length && <p>No matching accounts.</p>}
         {accounts.map((person) => (
           <form
             className="accountRow"
@@ -1201,6 +1201,7 @@ function AdminPanel({ choir, api, busy, run, refresh, switchChoir }) {
               e.preventDefault();
               const fields = Object.fromEntries(new FormData(e.currentTarget));
               fields.active = !!fields.active;
+              if (fields.role === person.role) delete fields.role;
               setNotice("");
               run(async () => {
                 await api("accounts/" + person.id, {
@@ -1228,6 +1229,15 @@ function AdminPanel({ choir, api, busy, run, refresh, switchChoir }) {
                 maxLength={100}
               />
             </label>
+            {choir.globalAdmin && (
+              <label>
+                Role
+                <select name="role" defaultValue={person.role}>
+                  <option value="singer">Singer</option>
+                  <option value="choir_admin">Choir Admin</option>
+                </select>
+              </label>
+            )}
             {choir.globalAdmin && person.role !== "choir_admin" ? (
               <label>
                 Choir
@@ -1255,6 +1265,25 @@ function AdminPanel({ choir, api, busy, run, refresh, switchChoir }) {
                 <span>Active</span>
                 <span>Inactive</span>
               </label>
+              {choir.globalAdmin && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={"Delete " + person.email}
+                  title="Delete account"
+                  onClick={() => {
+                    if (!confirm("Permanently delete the account for " + person.email + "? This cannot be undone.")) return;
+                    setNotice("");
+                    run(async () => {
+                      await api("accounts/" + person.id, { method: "DELETE" });
+                      setNotice("Deleted " + person.email);
+                      refresh((n) => n + 1);
+                    });
+                  }}
+                >
+                  <Trash2 />
+                </button>
+              )}
               <button disabled={busy} className="primary">
                 Save
               </button>
