@@ -22,7 +22,7 @@
 .adminView strong,
 .adminView .details,
 .adminView .modal,
-.adminView .requests summary {
+.adminView .requests > summary {
   color: var(--navy);
 }
 .adminView strong svg,
@@ -172,7 +172,7 @@
   border-top: 1px solid var(--line);
   border-radius: 0;
 }
-.adminView .requests summary {
+.adminView .requests > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -187,10 +187,10 @@
   color: var(--blue);
   width: 21px;
 }
-.adminView .requests[open] summary svg:last-child {
+.adminView .requests[open] > summary svg:last-child {
   transform: rotate(180deg);
 }
-.adminView .requests summary span {
+.adminView .requests > summary span {
   margin-left: auto;
   padding: 5px 10px;
   font-size: 13px;
@@ -204,7 +204,7 @@
 .adminView .accountRow small,
 .adminView .heading small,
 .adminView .tags small,
-.adminView .requests summary small {
+.adminView .requests > summary small {
   background: var(--mist);
   color: #1741ac;
 }
@@ -344,7 +344,7 @@
     margin: 12px 0;
   }
   .adminView .choirPicker form,
-  .adminView .requests summary {
+  .adminView .requests > summary {
     gap: 6px;
     font-size: 14px;
   }
@@ -353,7 +353,7 @@
     font-size: 12px;
     gap: 2px;
   }
-  .adminView .requests summary span {
+  .adminView .requests > summary span {
     padding: 4px 6px;
     font-size: 11px;
   }
@@ -482,3 +482,85 @@
 .visitReport svg { flex-shrink: 0; }
 .songTime { justify-content: space-between; border-bottom: 1px solid #dbe6fa; padding: 9px 0; }
 .songTime span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Account directory */
+.adminView .userSidebar {
+  width: 92%;
+  margin: 16px auto;
+  padding: 0 14px;
+  overflow-wrap: anywhere;
+}
+.userSidebar .requests > div:first-of-type { padding: 0 0 14px; }
+.userSidebar .requests > div:first-of-type input { font-size: 14px; }
+.userSidebar .requests > div:first-of-type button { color: var(--blue); }
+.userSidebar .requests > p { font-size: 14px; padding-bottom: 10px; }
+.userSidebar .requests > .userList {
+  display: block;
+  padding: 0;
+  max-height: min(56dvh, 560px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bacbe9 transparent;
+}
+.userCard { border-top: 1px solid var(--line); }
+.userCard summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 4px;
+  font-size: 14px;
+}
+.userCard summary:focus-visible { outline-offset: -3px; }
+.userCard summary:hover, .userCard[open] { background: #f5f8ff; }
+.userCard[open] summary svg { transform: rotate(180deg); }
+.userInitial {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 50%;
+  background: #e1ebff;
+  color: var(--blue);
+}
+.userCard[open] .userInitial { background: var(--blue); color: white; }
+.userIdentity { display: grid; gap: 3px; }
+.userIdentity span:not(:first-child) { color: #536687; font-size: 12px; font-weight: 400; }
+.userCard :is(.enabled, .disabled) { font-size: 11px; padding: 4px 7px; border-radius: 12px; }
+.userCard .enabled { background: #dcf7eb; color: #116141; }
+.userCard .disabled { background: #fff1cc; color: #795303; }
+.adminView .userCard .accountRow { padding: 4px 10px 16px; border: none; }
+.userCard .accountRow > label:has(input[name=display_name]),
+.adminView .userCard .accountActions { flex: 1 0 100%; }
+.userCard .accountRow > label:has(select) { flex: 1 1 124px; }
+.userCard .accountRow select { width: 100%; }
+.userCard .accountRow > div { min-width: 0; }
+.adminView .userCard .accountActions { gap: 8px; flex-wrap: wrap; }
+.userCard .accountActions label { margin-right: auto; }
+.userCard button[title="Delete account"] { color: #b32339; background: #ffe8ec; }
+.userCard button[title="Delete account"]:hover { background: #ffd5dd; }
+@media (min-width: 1060px) {
+  .adminView:has(> .userSidebar) {
+    display: grid;
+    grid-template-columns: 1fr clamp(350px, 28vw, 408px) minmax(0, min(1100px, 94vw - clamp(350px, 28vw, 408px) - 24px)) 1fr;
+    align-content: start;
+    align-items: start;
+  }
+  .adminView:has(> .userSidebar) header { grid-column: 1 / -1; }
+  .adminView header section { width: min(94vw, 1532px); }
+  .adminView .userSidebar {
+    grid-column: 2;
+    position: sticky;
+    top: 16px;
+    width: 100%;
+    margin: 24px 0;
+  }
+  .userSidebar .requests > .userList { max-height: calc(100dvh - 246px); }
+  .adminView .userSidebar + main {
+    grid-column: 3;
+    margin: 0 0 0 24px;
+    width: auto;
+    min-width: 0;
+  }
+  .adminView .tools { flex-wrap: wrap; }
+  .adminView .tools label { min-width: 160px; }
+}
