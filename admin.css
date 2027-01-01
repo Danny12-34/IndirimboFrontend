@@ -543,7 +543,16 @@
   border-top: 1px solid var(--line);
   padding-block: 12px;
 }
-.directoryTable > thead th:first-child { width: 32%; }
+.directoryTable > thead th:first-child { width: 24%; }
+.directoryTable > thead th:nth-child(5) { width: 21%; }
+.directoryTime {
+  display: grid;
+  gap: 3px;
+  color: #536687;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.directoryTime span:first-child { font-size: 14px; font-weight: 600; color: var(--navy); }
 .directoryTable > thead th:nth-child(3) { min-width: 111px; }
 .directoryTable > thead th:last-child { text-align: right; }
 .memberLine:hover, .directoryTable > tbody:has(.userCard) { background: #f7faff; }
@@ -581,7 +590,7 @@
 .memberButtons button svg { width: 16px; height: 16px; }
 .memberButtons .profileLink { background: var(--mist); gap: 4px; }
 .adminView .memberButtons .profileLink:hover { background: #d8e6ff; }
-@container (max-width: 800px) {
+@container (max-width: 940px) {
   .directoryTable, .directoryTable > tbody, .directoryTable > tbody > tr,
   .directoryTable > :is(thead, tbody) > tr > :is(th, td) { display: block; }
   .directoryTable > thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }

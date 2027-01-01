@@ -1,4 +1,4 @@
-import { useVisit, SingerActivity } from "./activity.jsx";
+import { useVisit, SingerActivity, DirectoryTime, useDirectoryTimes } from "./activity.jsx";
 import { publishSong } from "./publish.mjs";
 import { belongsToChoir } from "./shared/choir-access.mjs";
 import React, { useState as state, useEffect } from "react";
@@ -1393,6 +1393,7 @@ function UserDirectory({ choir, api, busy, run, refresh }) {
   const [query, search] = state(""),
     [notice, setNotice] = state("");
   const names = new Map(choir.choices.map((c) => [c.id, c.name]));
+  const times = useDirectoryTimes(api, choir.accounts);
   const [editing, edit] = state(null);
   const [status, setStatus] = state("all");
   const inactive = choir.accounts.filter((a) => !a.active).length;
@@ -1422,7 +1423,7 @@ function UserDirectory({ choir, api, busy, run, refresh }) {
       <table className="directoryTable" aria-label="User directory">
         <thead>
           <tr>
-            {["User", "Choir", "Role", "Status", "Actions"].map((label) =>
+            {["User", "Choir", "Role", "Status", "Time", "Actions"].map((label) =>
               <th key={label} scope="col">{label}</th>
             )}
           </tr>
@@ -1448,6 +1449,9 @@ function UserDirectory({ choir, api, busy, run, refresh }) {
                   {person.active ? "Active" : "Inactive"}
                 </span>
               </td>
+              <td data-label="Time">
+                <DirectoryTime person={person} times={times} />
+              </td>
               <td>
                 <div className="memberButtons">
                   <button className="profileLink" aria-label={"User information for " + person.email}
@@ -1464,7 +1468,7 @@ function UserDirectory({ choir, api, busy, run, refresh }) {
             </tr>
             {editing === person.id && (
               <tr className="userCard">
-                <td colSpan={5}>
+                <td colSpan={6}>
                   <AccountForm {...{ person, choir, api, busy, run, refresh, setNotice }} />
                 </td>
               </tr>
@@ -1472,7 +1476,7 @@ function UserDirectory({ choir, api, busy, run, refresh }) {
           </tbody>
         ))}
         {!accounts.length && (
-          <tbody><tr><td colSpan={5}>No matching accounts.</td></tr></tbody>
+          <tbody><tr><td colSpan={6}>No matching accounts.</td></tr></tbody>
         )}
       </table>
       <div className="directoryCount" aria-live="polite">

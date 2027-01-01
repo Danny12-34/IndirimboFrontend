@@ -63,6 +63,46 @@ function duration(ms) {
   );
 }
 
+export function useDirectoryTimes(api, accounts) {
+  const [times, setTimes] = useState();
+  useEffect(() => {
+    if (!accounts.some((person) => person.role === "singer")) return;
+    const controller = new AbortController();
+    let timer;
+    async function load() {
+      try {
+        const response = await api("activity", { signal: controller.signal });
+        const result = await response.json();
+        if (!controller.signal.aborted) setTimes(result);
+      } catch {
+        if (!controller.signal.aborted) setTimes(null);
+      }
+      if (!controller.signal.aborted) timer = setTimeout(load, 30000);
+    }
+    load();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [accounts]);
+  return times;
+}
+
+export function DirectoryTime({ person, times }) {
+  if (person.role !== "singer") return "Not tracked";
+  if (times === undefined) return "Loading...";
+  const record = times?.[person.id];
+  if (record === null) return "No visits yet";
+  if (!record || record.unavailable) return "Unavailable";
+  return (
+    <div className="directoryTime">
+      <span>Total: {duration(record.total)}</span>
+      <span>Latest visit: {duration(record.visit)}</span>
+      <span>Last seen: {new Date(record.last).toLocaleString()}</span>
+    </div>
+  );
+}
+
 export function SingerActivity({ api, person, full = false }) {
   const [open, toggle] = useState(full);
   const [data, set] = useState();
