@@ -103,33 +103,41 @@ export function SingerActivity({ api, person, full = false }) {
           <p>No visits recorded yet.</p>
         ) : (
           <>
-            <dl>
-              <div>
-                <dt>Last seen</dt>
-                <dd>{new Date(data.last).toLocaleString()}</dd>
-              </div>
-              <div>
-                <dt>Latest visit</dt>
-                <dd>{duration(data.visit)}</dd>
-              </div>
-              <div>
-                <dt>Total website time</dt>
-                <dd>{duration(data.total)}</dd>
-              </div>
-            </dl>
-            <h4>
-              <Music2 size={17} /> Time per song
-            </h4>
-            {data.songs.length ? (
-              data.songs.map((s) => (
-                <div className="songTime" key={s.id}>
-                  <span>{s.title}</span>
-                  <span>{duration(s.time)}</span>
-                </div>
-              ))
-            ) : (
-              <p>No song visits recorded yet.</p>
-            )}
+            <table className="timeTable" aria-label="Visit summary">
+              <tbody>
+                <tr>
+                  <th scope="row">Last seen</th>
+                  <td>{new Date(data.last).toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Latest visit</th>
+                  <td>{duration(data.visit)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Total website time</th>
+                  <td>{duration(data.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <table className="timeTable">
+              <caption><Music2 size={17} /> Time per song</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Song</th>
+                  <th scope="col">Time spent</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.songs.length ? data.songs.map((song) => (
+                  <tr key={song.id}>
+                    <th scope="row">{song.title}</th>
+                    <td>{duration(song.time)}</td>
+                  </tr>
+                )) : (
+                  <tr><td colSpan={2}>No song visits recorded yet.</td></tr>
+                )}
+              </tbody>
+            </table>
             <p>
               <Clock3 size={14} /> Counts visible page time. A new visit starts
               after 90 seconds away.

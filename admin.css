@@ -470,18 +470,35 @@
 
 .adminView .accountRow > .visitReport { flex: 1 0 100%; min-width: 0; }
 .visitReport button { color: #1741ac; background: #eef4ff; padding: 8px 14px; }
-.visitReport dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
-  gap: 8px;
+.visitReport p { display: flex; gap: 8px; align-items: center; color: #485976; font-size: 13px; }
+.visitReport svg { flex-shrink: 0; vertical-align: middle; }
+.timeTable {
+  width: 100%;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  border-spacing: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-size: 14px;
+  background: white;
 }
-.visitReport dl div { background: #f1f6ff; padding: 14px; border-radius: 12px; }
-.visitReport dt, .visitReport p { color: #485976; font-size: 13px; }
-.visitReport dd { font-weight: 600; margin: 6px 0 0; font-size: 17px; }
-.visitReport h4, .visitReport p, .songTime { display: flex; gap: 8px; align-items: center; }
-.visitReport svg { flex-shrink: 0; }
-.songTime { justify-content: space-between; border-bottom: 1px solid #dbe6fa; padding: 9px 0; }
-.songTime span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timeTable caption { text-align: left; padding: 8px 0 12px; font-weight: 600; }
+.timeTable caption svg { color: var(--blue); margin-right: 4px; }
+.timeTable :is(th, td) { padding: 12px clamp(8px, 2vw, 16px); }
+.timeTable thead th, .timeTable:first-of-type th { background: #edf3ff; color: #344f82; }
+.timeTable th:first-child { width: 46%; }
+.timeTable tr + tr > *, .timeTable thead + tbody tr:first-child > * { border-top: 1px solid var(--line); }
+.timeTable td:not([colspan]), .timeTable thead th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.timeTable td[colspan] { color: #536687; }
+.timeTable:last-of-type th:first-child { width: 58%; }
+.timeTable:last-of-type tbody th { font-weight: 400; }
+.timeTable:last-of-type tbody tr:nth-child(even) { background: #f8faff; }
 
 /* Account directory */
 .adminView .userDirectory {
@@ -514,10 +531,10 @@
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-.directoryTable :is(th, td) { padding: 16px 12px; border-bottom: 1px solid var(--line); }
-.directoryTable tr > :first-child { padding-left: 18px; }
-.directoryTable tr > :last-child { padding-right: 18px; }
-.directoryTable thead th {
+.directoryTable > :is(thead, tbody) > tr > :is(th, td) { padding: 16px 12px; border-bottom: 1px solid var(--line); }
+.directoryTable > :is(thead, tbody) > tr > :first-child { padding-left: 18px; }
+.directoryTable > :is(thead, tbody) > tr > :last-child { padding-right: 18px; }
+.directoryTable > thead th {
   background: #f2f6fd;
   color: #42577e;
   font-size: 12px;
@@ -526,10 +543,10 @@
   border-top: 1px solid var(--line);
   padding-block: 12px;
 }
-.directoryTable thead th:first-child { width: 32%; }
-.directoryTable thead th:nth-child(3) { min-width: 111px; }
-.directoryTable thead th:last-child { text-align: right; }
-.memberLine:hover, .directoryTable tbody:has(.userCard) { background: #f7faff; }
+.directoryTable > thead th:first-child { width: 32%; }
+.directoryTable > thead th:nth-child(3) { min-width: 111px; }
+.directoryTable > thead th:last-child { text-align: right; }
+.memberLine:hover, .directoryTable > tbody:has(.userCard) { background: #f7faff; }
 .userIdentity { font-weight: 600; }
 .userIdentity div span { display: block; margin-top: 3px; font-size: 13px; color: #536687; font-weight: 400; }
 .userInitial {
@@ -565,14 +582,14 @@
 .memberButtons .profileLink { background: var(--mist); gap: 4px; }
 .adminView .memberButtons .profileLink:hover { background: #d8e6ff; }
 @container (max-width: 800px) {
-  .directoryTable, .directoryTable tbody, .directoryTable tr,
-  .directoryTable tr > :is(th, td) { display: block; }
-  .directoryTable thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
-  .directoryTable tbody { border-block: 1px solid var(--line); }
-  .directoryTable tbody + tbody { border-top: none; }
-  .directoryTable tbody tr > :is(th, td) { border: none; padding: 6px 16px; }
-  .directoryTable tbody .memberLine > th { padding-top: 16px; padding-bottom: 12px; }
-  .directoryTable tbody td[data-label] { display: grid; grid-template-columns: 78px 1fr; align-items: center; justify-items: start; }
+  .directoryTable, .directoryTable > tbody, .directoryTable > tbody > tr,
+  .directoryTable > :is(thead, tbody) > tr > :is(th, td) { display: block; }
+  .directoryTable > thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+  .directoryTable > tbody { border-block: 1px solid var(--line); }
+  .directoryTable > tbody + tbody { border-top: none; }
+  .directoryTable > tbody > tr > :is(th, td) { border: none; padding: 6px 16px; }
+  .directoryTable > tbody .memberLine > th { padding-top: 16px; padding-bottom: 12px; }
+  .directoryTable > tbody td[data-label] { display: grid; grid-template-columns: 78px 1fr; align-items: center; justify-items: start; }
   .memberLine td[data-label]::before { content: attr(data-label); color: #536687; font-size: 13px; }
   .memberButtons { justify-content: flex-start; margin: 4px 0 10px; }
   .directoryTools { padding: 12px; gap: 6px; }
